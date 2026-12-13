@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Memory War</title>
+<meta name="claude:search" content="Memory War (حرب الذاكرة): a colorful Simon-style memory game in six languages. Each round shows two or three colors to repeat before a timer runs out, with feedback words like Great or Perfect. Play solo or in a room with friends on separate devices, send quick emojis, collect coins, claim a daily gift, watch a demo ad for coins and buy color themes. Light enough for weak phones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1f;--card:#fff;--mut:#6b6b72;--line:#e2dfd7;--ac:#5b4bdb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--fg:#f1f1f3;--card:#222228;--mut:#9a9aa5;--line:#33333c;--ac:#8b7dff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16161a;--fg:#f1f1f3;--card:#222228;--mut:#9a9aa5;--line:#33333c;--ac:#8b7dff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+main{max-width:440px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:22px;margin:6px 0}
+select,input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+input{width:100%;background:var(--bg)}
+.sub{color:var(--mut);text-align:center;margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+button.m{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.m.s{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+button.m:disabled{opacity:.45}
+.bar{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.bar span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+#st{text-align:center;font-weight:700;min-height:26px;margin:4px 0 8px}
+#tm{height:6px;border-radius:3px;background:var(--ac);margin:0 0 10px;transition:width .2s linear;visibility:hidden}
+#fb{text-align:center;font-size:22px;font-weight:800;min-height:32px}
+#pad{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr}
+.p{aspect-ratio:1;border:0;border-radius:20px;opacity:.55;transition:opacity .1s,transform .1s;cursor:pointer}
+.p.on{opacity:1;transform:scale(.95);box-shadow:0 0 22px currentColor}
+#pad.off .p{cursor:default}
+#pl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#pl li{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+#pl li.cur{border-color:var(--ac);background:var(--ac);color:#fff}
+#pl li.dead{opacity:.4;text-decoration:line-through}
+.hide{display:none}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+#splash{text-align:center}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:150px;margin:12px auto 18px;direction:ltr}
+.demo i{aspect-ratio:1;border-radius:16px;animation:pl 2.4s infinite}
+.demo i:nth-child(2){animation-delay:.6s}.demo i:nth-child(4){animation-delay:1.2s}.demo i:nth-child(3){animation-delay:1.8s}
+@keyframes pl{0%,60%,100%{opacity:.35;transform:scale(1)}15%{opacity:1;transform:scale(.9)}}
+.em{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.em button{font-size:22px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.fl{position:fixed;bottom:30%;font-size:34px;animation:up 1.6s forwards;pointer-events:none;z-index:40}
+@keyframes up{to{transform:translateY(-120px);opacity:0}}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+#ov.hide{display:none}
+#ov .card{width:100%;max-width:400px;margin:0}
+.th{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{display:flex;gap:4px;direction:ltr}.sw b{width:18px;height:18px;border-radius:50%;display:block}
+.th button{padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.th button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="tt"></h1><select id="lg" aria-label="language"></select></div>
+<div class="bar"><span>🏆 <b id="bs">0</b></span><span>🪙 <b id="cn">0</b></span></div>
+<p class="sub" data-i="t"></p>
+<div id="ov" class="hide"></div>
+
+<section id="splash">
+<div class="demo"><i style="background:#e5484d"></i><i style="background:#3b82f6"></i><i style="background:#f5b800"></i><i style="background:#30a46c"></i></div>
+<button class="m" id="solo" data-i="pl"></button>
+<button class="m s" id="fr" data-i="fr"></button>
+<button class="m s" id="gf"></button>
+<button class="m s" id="ad" data-i="ad"></button>
+<button class="m s" id="shop" data-i="sh"></button>
+</section>
+
+<section id="lobby" class="card hide">
+<label for="nm" data-i="nm"></label>
+<input id="nm" maxlength="14">
+<label for="cd" data-i="cd"></label>
+<input id="cd" maxlength="12" inputmode="numeric">
+<button class="m" id="go" data-i="go"></button>
+</section>
+
+<section id="game" class="hide">
+<div class="card"><ul id="pl"></ul><div class="note" id="rm"></div></div>
+<div id="st"></div>
+<div id="tm"></div>
+<div id="fb"></div>
+<div id="pad" class="off"></div>
+<button class="m" id="start"></button>
+<button class="m s" id="home" data-i="hm" onclick="location.reload()"></button>
+<div class="em" id="em"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const L={
+ar:{tt:"🧠 حرب الذاكرة",t:"عاود الألوان قبل ما يسالي الوقت",pl:"🎮 ابدا اللعب",fr:"👥 لعب مع الصحاب",gf:"🎁 هدية اليوم +5 🪙",gd:"🎁 رجع غدا",ad:"📺 شوف إعلان +10 🪙",sh:"🎨 المتجر",nm:"سميتك",cd:"كود الغرفة",go:"دخل",me:"دورك! عاود الألوان",tn:"دور {n}… تفرج 👀",st:"ابدا اللعبة",ag:"عاود نلعبو",hm:"🏠 الرئيسية",wn:"🏆 الفائز: {n}",ov:"سالات! نتيجتك: {n}",rm:"الغرفة: {n}",so:"لعب فردي",us:"استعمل",ud:"مستعمل ✓",cl:"سد",th:"شكرا! 🎉",g:"خود {n} 🪙",gr:"ممتاز!",pf:"خرافي!",al:"قريب بزاف!",cs:"قريب!",op:"أوه! غلطتي",wa:"📺 إعلان تجريبي…",wt:"تسنى {n} ثواني"},
+en:{tt:"🧠 Memory War",t:"Repeat the colors before time runs out",pl:"🎮 Play",fr:"👥 Play with friends",gf:"🎁 Daily gift +5 🪙",gd:"🎁 Come back tomorrow",ad:"📺 Watch an ad +10 🪙",sh:"🎨 Shop",nm:"Your name",cd:"Room code",go:"Join",me:"Your turn! Repeat the colors",tn:"{n}’s turn… watch 👀",st:"Start",ag:"Play again",hm:"🏠 Home",wn:"🏆 Winner: {n}",ov:"Game over! Score: {n}",rm:"Room: {n}",so:"Solo",us:"Use",ud:"In use ✓",cl:"Close",th:"Thanks! 🎉",g:"Take {n} 🪙",gr:"Great!",pf:"Perfect!",al:"So close!",cs:"Close!",op:"Oops!",wa:"📺 Test ad…",wt:"Wait {n}s"},
+fr:{tt:"🧠 Guerre de mémoire",t:"Répète les couleurs avant la fin du temps",pl:"🎮 Jouer",fr:"👥 Jouer entre amis",gf:"🎁 Cadeau du jour +5 🪙",gd:"🎁 Reviens demain",ad:"📺 Voir une pub +10 🪙",sh:"🎨 Boutique",nm:"Ton prénom",cd:"Code de la salle",go:"Entrer",me:"À toi ! Répète les couleurs",tn:"Tour de {n}… regarde 👀",st:"Lancer",ag:"Rejouer",hm:"🏠 Accueil",wn:"🏆 Gagnant : {n}",ov:"Fini ! Ton score : {n}",rm:"Salle : {n}",so:"Solo",us:"Utiliser",ud:"Utilisé ✓",cl:"Fermer",th:"Merci ! 🎉",g:"Prends {n} 🪙",gr:"Super !",pf:"Parfait !",al:"Presque !",cs:"Pas loin !",op:"Oups !",wa:"📺 Pub de test…",wt:"Attends {n} s"},
+es:{tt:"🧠 Guerra de memoria",t:"Repite los colores antes de que se acabe el tiempo",pl:"🎮 Jugar",fr:"👥 Jugar con amigos",gf:"🎁 Regalo del día +5 🪙",gd:"🎁 Vuelve mañana",ad:"📺 Ver anuncio +10 🪙",sh:"🎨 Tienda",nm:"Tu nombre",cd:"Código de sala",go:"Entrar",me:"¡Tu turno! Repite los colores",tn:"Turno de {n}… mira 👀",st:"Empezar",ag:"Otra vez",hm:"🏠 Inicio",wn:"🏆 Ganador: {n}",ov:"¡Fin! Tu puntuación: {n}",rm:"Sala: {n}",so:"Solo",us:"Usar",ud:"En uso ✓",cl:"Cerrar",th:"¡Gracias! 🎉",g:"Coge {n} 🪙",gr:"¡Genial!",pf:"¡Perfecto!",al:"¡Casi!",cs:"¡Cerca!",op:"¡Ups!",wa:"📺 Anuncio de prueba…",wt:"Espera {n} s"},
+it:{tt:"🧠 Guerra di memoria",t:"Ripeti i colori prima che scada il tempo",pl:"🎮 Gioca",fr:"👥 Gioca con gli amici",gf:"🎁 Regalo del giorno +5 🪙",gd:"🎁 Torna domani",ad:"📺 Guarda un annuncio +10 🪙",sh:"🎨 Negozio",nm:"Il tuo nome",cd:"Codice stanza",go:"Entra",me:"Tocca a te! Ripeti i colori",tn:"Turno di {n}… guarda 👀",st:"Inizia",ag:"Rigioca",hm:"🏠 Home",wn:"🏆 Vincitore: {n}",ov:"Finito! Punteggio: {n}",rm:"Stanza: {n}",so:"Solo",us:"Usa",ud:"In uso ✓",cl:"Chiudi",th:"Grazie! 🎉",g:"Prendi {n} 🪙",gr:"Ottimo!",pf:"Perfetto!",al:"Quasi!",cs:"Vicino!",op:"Ops!",wa:"📺 Annuncio di prova…",wt:"Aspetta {n} s"},
+ru:{tt:"🧠 Война памяти",t:"Повтори цвета, пока не вышло время",pl:"🎮 Играть",fr:"👥 Играть с друзьями",gf:"🎁 Подарок дня +5 🪙",gd:"🎁 Приходи завтра",ad:"📺 Смотреть рекламу +10 🪙",sh:"🎨 Магазин",nm:"Твоё имя",cd:"Код комнаты",go:"Войти",me:"Твой ход! Повтори цвета",tn:"Ходит {n}… смотри 👀",st:"Начать",ag:"Ещё раз",hm:"🏠 Главная",wn:"🏆 Победитель: {n}",ov:"Конец! Твой счёт: {n}",rm:"Комната: {n}",so:"Один",us:"Выбрать",ud:"Выбрано ✓",cl:"Закрыть",th:"Спасибо! 🎉",g:"Забрать {n} 🪙",gr:"Отлично!",pf:"Идеально!",al:"Почти!",cs:"Близко!",op:"Ой!",wa:"📺 Тестовая реклама…",wt:"Жди {n} с"}
+};
+const LN={ar:"العربية",en:"English",fr:"Français",es:"Español",it:"Italiano",ru:"Русский"};
+const TH=[{id:"d",n:"Classic",p:0,c:["#e5484d","#3b82f6","#30a46c","#f5b800"]},{id:"s",n:"Sunset",p:30,c:["#ff6b35","#d6336c","#7048e8","#ffd43b"]},{id:"z",n:"Zellij",p:60,c:["#0b5fa5","#1f9d6b","#c1272d","#d4a017"]},{id:"n",n:"Neon",p:100,c:["#ff2bd6","#00e5ff","#76ff03","#ffea00"]}];
+const EM=["😂","😮","👏","🔥","😈"],FQ=[262,330,392,523];
+let COL=TH[0].c,ac,R=null,G={on:false},tmr=0,lastE=0;
+let S={best:0,coins:0,own:["d"],th:"d",gd:"",lg:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem("mw_s")||"{}"))}catch(e){}
+if(!L[S.lg]){const b=(navigator.language||"ar").slice(0,2);S.lg=L[b]?b:"ar"}
+const save=()=>{try{localStorage.setItem("mw_s",JSON.stringify(S))}catch(e){}};
+const T=(k,n)=>(L[S.lg]||L.ar)[k].replace("{n}",n==null?"":n);
+const today=()=>new Date().toDateString();
+try{$("#cd").value=String(1000+Math.floor(Math.random()*9000));$("#nm").value=localStorage.getItem("mw_name")||""}catch(e){}
+
+function tone(i){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=FQ[i];g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o.stop(ac.currentTime+.4)}catch(e){}}
+const pads=[0,1,2,3].map(i=>{const b=document.createElement("button");b.className="p";b.setAttribute("aria-label","color "+(i+1));b.onclick=()=>tap(i);$("#pad").appendChild(b);return b});
+function flash(i){pads[i].classList.add("on");tone(i);setTimeout(()=>pads[i].classList.remove("on"),350)}
+function theme(){const t=TH.find(x=>x.id===S.th)||TH[0];COL=t.c;pads.forEach((b,i)=>{b.style.background=b.style.color=COL[i]})}
+function stats(){$("#bs").textContent=S.best;$("#cn").textContent=S.coins}
+function lang(){
+  document.documentElement.lang=S.lg;document.documentElement.dir=S.lg==="ar"?"rtl":"ltr";document.title=T("tt").slice(3);
+  $("#tt").textContent=T("tt");
+  document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=T(e.dataset.i)});
+  const gt=S.gd===today();$("#gf").textContent=T(gt?"gd":"gf");$("#gf").disabled=gt;
+  render();
+}
+const lg=$("#lg");Object.keys(LN).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=LN[k];lg.appendChild(o)});
+lg.value=S.lg;lg.onchange=()=>{S.lg=lg.value;save();lang()};
+$("#gf").onclick=()=>{if(S.gd===today())return;S.coins+=5;S.gd=today();save();stats();lang()};
+
+function ov(h){const o=$("#ov");o.textContent="";o.classList.remove("hide");const c=document.createElement("div");c.className="card";o.appendChild(c);h(c,()=>o.classList.add("hide"))}
+$("#ad").onclick=()=>ov((c,close)=>{let t=5;const p=document.createElement("p");p.style.textAlign="center";const b=document.createElement("button");b.className="m";b.disabled=true;c.append(p,b);const tick=()=>{p.textContent=T("wa");b.textContent=T("wt",t);if(t--<=0){clearInterval(iv);p.textContent=T("th");b.disabled=false;b.textContent=T("g",10);b.onclick=()=>{S.coins+=10;save();stats();close()}}};const iv=setInterval(tick,1000);tick()});
+$("#shop").onclick=()=>ov((c,close)=>{const draw=()=>{c.textContent="";const h=document.createElement("b");h.textContent=T("sh")+" — 🪙 "+S.coins;c.appendChild(h);TH.forEach(t=>{const r=document.createElement("div");r.className="th";const n=document.createElement("span");n.textContent=t.n;const sw=document.createElement("div");sw.className="sw";t.c.forEach(x=>{const d=document.createElement("b");d.style.background=x;sw.appendChild(d)});const b=document.createElement("button");const own=S.own.includes(t.id);b.textContent=S.th===t.id?T("ud"):own?T("us"):"🪙 "+t.p;b.disabled=S.th===t.id||(!own&&S.coins<t.p);b.onclick=()=>{if(!own){S.coins-=t.p;S.own.push(t.id)}S.th=t.id;save();stats();theme();draw()};r.append(n,sw,b);c.appendChild(r)});const x=document.createElement("button");x.className="m s";x.textContent=T("cl");x.onclick=close;c.appendChild(x)};draw()});
+
+// room (falls back to a local solo bus)
+const LOC={h:[],nm:"",emit(t,d){setTimeout(()=>this.h.forEach(f=>f({topic:t,data:d,peer:"me",sameTab:true})),0);return Promise.resolve()},on(t,f){this.h.push(f)},peers(){return[{peer:"me",sameTab:true,presence:{n:this.nm}}]},onPeers(){},presence(p){this.nm=p.n;return Promise.resolve()}};
+async function join(solo){
+  const name=($("#nm").value.trim()||"Player").slice(0,14),code=$("#cd").value.trim()||"0";
+  try{localStorage.setItem("mw_name",name)}catch(e){}
+  $("#go").disabled=true;
+  let room=null;
+  try{
+    const u=!solo&&window.claude&&window.claude.use?window.claude.use("room"):null;
+    room=u?await Promise.race([u,new Promise(r=>setTimeout(()=>r(null),7000))]):null;
+    if(room&&room.join)room=await room.join("mw-"+code);
+  }catch(e){room=null}
+  R=room||LOC;
+  R.on("g",onMsg);
+  if(R.onPeers)R.onPeers(render);
+  await R.presence({n:name});
+  $("#splash").classList.add("hide");$("#lobby").classList.add("hide");$("#game").classList.remove("hide");
+  $("#rm").textContent=room?T("rm",code):T("so");
+  render();
+  if(solo)$("#start").onclick();
+}
+$("#go").onclick=()=>join(false);
+$("#solo").onclick=()=>join(true);
+$("#fr").onclick=()=>{$("#splash").classList.add("hide");$("#lobby").classList.remove("hide")};
+EM.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>{if(R&&Date.now()-lastE>800){lastE=Date.now();R.emit("g",{t:"e",e})}};$("#em").appendChild(b)});
+function float(e){const d=document.createElement("div");d.className="fl";d.textContent=e;d.style.left=(8+Math.random()*80)+"%";document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
+
+// game
+const me=()=>{const p=R&&R.peers().find(p=>p.sameTab);return p?p.peer:"me"};
+const myTurn=()=>G.on&&G.o[G.cur]===me();
+const mine=()=>myTurn()&&!G.lock;
+function nxt(){do{G.cur=(G.cur+1)%G.o.length}while(!G.al[G.cur])}
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function seqFor(){const r=mul(G.seed+G.t*977),n=Math.min(7,2+(r()<.5?1:0)+Math.floor(G.t/6));return[...Array(n)].map(()=>Math.floor(r()*4))}
+function beginTurn(){
+  clearInterval(tmr);G.seq=seqFor();G.pos=0;G.lock=true;G.fb="";render();
+  let i=0;const step=()=>{if(i<G.seq.length){flash(G.seq[i++]);setTimeout(step,650)}else{G.lock=false;G.t0=Date.now();G.lim=5000+G.seq.length*1500;if(myTurn())startTimer();render()}};
+  setTimeout(step,500);
+}
+function startTimer(){clearInterval(tmr);tmr=setInterval(()=>{const f=1-(Date.now()-G.t0)/G.lim;$("#tm").style.width=Math.max(0,f*100)+"%";if(f<=0)sub()},200)}
+function sub(){clearInterval(tmr);if(!mine())return;G.lock=true;R.emit("g",{t:"r",k:G.pos,f:(Date.now()-G.t0)<G.lim/2?1:0});render()}
+function tap(i){if(!mine())return;flash(i);if(i===G.seq[G.pos]){G.pos++;if(G.pos===G.seq.length)sub();else render()}else sub()}
+
+function onMsg(m){
+  const d=m.data;if(!d||typeof d!=="object")return;
+  if(d.t==="e"){if(EM.includes(d.e))float(d.e);return}
+  if(d.t==="start"&&Array.isArray(d.o)&&Array.isArray(d.n)&&d.o.length&&d.o.length<=12&&typeof d.s==="number"){
+    G={on:true,seed:d.s,t:0,o:d.o.map(String),n:d.n.map(x=>String(x).slice(0,14)),al:d.o.map(()=>1),cur:0,sc:0,seq:[],pos:0,lock:true,msg:"",fb:""};
+    beginTurn();return;
+  }
+  if(!G.on||d.t!=="r"||m.peer!==G.o[G.cur])return;
+  clearInterval(tmr);
+  const len=G.seq.length,k=Math.max(0,Math.min(len,d.k|0)),ok=k>=len,q=k/len;
+  G.fb=G.n[G.cur]+": "+T(ok?(d.f?"pf":"gr"):q>=.66?"al":q>0?"cs":"op");
+  if(ok){
+    if(m.sameTab){S.coins++;G.sc++;if(G.sc>S.best)S.best=G.sc;save();stats()}
+    G.t++;nxt();
+  }else{
+    G.al[G.cur]=0;
+    const left=G.al.filter(Boolean).length;
+    if(G.o.length>1&&left===1){G.on=false;G.msg=T("wn",G.n[G.al.indexOf(1)])}
+    else if(G.o.length===1){G.on=false;G.msg=T("ov",G.sc)}
+    else nxt();
+  }
+  G.lock=true;render();
+  if(G.on)setTimeout(beginTurn,1400);
+}
+$("#start").onclick=()=>{
+  const ps=R.peers().filter(p=>p.kind!=="agent"&&p.presence&&p.presence.n).sort((a,b)=>a.peer<b.peer?-1:1);
+  const list=ps.length?ps:[{peer:me(),presence:{n:"Player"}}];
+  R.emit("g",{t:"start",o:list.map(p=>p.peer),n:list.map(p=>p.presence.n),s:Math.floor(Math.random()*1e9)});
+};
+function render(){
+  if(!R)return;
+  const ul=$("#pl");ul.textContent="";
+  const ps=G.on||G.msg?G.o.map((id,i)=>({n:G.n[i],c:G.on&&i===G.cur,d:!G.al[i]})):R.peers().filter(p=>p.presence&&p.presence.n).map(p=>({n:p.presence.n}));
+  ps.forEach(p=>{const li=document.createElement("li");li.textContent=p.n;if(p.c)li.className="cur";if(p.d)li.className="dead";ul.appendChild(li)});
+  $("#st").textContent=G.on?(myTurn()?T("me"):T("tn",G.n[G.cur])):(G.msg||"");
+  $("#fb").textContent=G.fb||"";
+  $("#pad").className=mine()?"":"off";
+  $("#tm").style.visibility=mine()?"visible":"hidden";
+  $("#start").textContent=T(G.msg?"ag":"st");
+  $("#start").disabled=!!G.on;
+}
+lang();stats();theme();
+</script>
+</body>
+</html>
